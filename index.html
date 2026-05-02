@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ClassConnect — Encuentra tu Profesor Ideal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    /* ===== CSS VARIABLES ===== */
+    :root {
+      --bg: #f5f0e8;
+      --bg2: #ebe4d4;
+      --card: #ffffff;
+      --card-border: #d9cfc0;
+      --text: #1a1a18;
+      --text-muted: #6b6557;
+      --accent: #2d6a4f;
+      --accent2: #52b788;
+      --accent3: #e9c46a;
+      --accent4: #f4a261;
+      --danger: #c1121f;
+      --shadow: 0 4px 24px rgba(0,0,0,0.08);
+      --shadow-lg: 0 12px 48px rgba(0,0,0,0.14);
+      --radius: 16px;
+      --radius-sm: 8px;
+      --transition: 0.3s cubic-bezier(0.4,0,0.2,1);
+    }
+    [data-theme="dark"] {
+      --bg: #12130f;
+      --bg2: #1c1e18;
+      --card: #242620;
+      --card-border: #35382e;
+      --text: #e8e4da;
+      --text-muted: #8a8a78;
+      --accent: #52b788;
+      --accent2: #74c69d;
+      --accent3: #e9c46a;
+      --accent4: #f4a261;
+      --shadow: 0 4px 24px rgba(0,0,0,0.35);
+      --shadow-lg: 0 12px 48px rgba(0,0,0,0.5);
+    }
+
+    /* ===== RESET ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      transition: background var(--transition), color var(--transition);
+      overflow-x: hidden;
+    }
+    a { text-decoration: none; color: inherit; }
+    img { max-width: 100%; }
+
+    /* ===== NOISE OVERLAY ===== */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.4;
+    }
+
+    /* ===== NAVBAR ===== */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--bg);
+      border-bottom: 1px solid var(--card-border);
+      backdrop-filter: blur(12px);
+      padding: 0 2rem;
+      height: 68px;
+      display: flex; align-items: center; justify-content: space-between;
+      transition: background var(--transition);
+    }
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem; font-weight: 900;
+      color: var(--accent);
+      letter-spacing: -0.5px;
+    }
+    .nav-logo span { color: var(--accent3); }
+    .nav-links {
+      display: flex; align-items: center; gap: 1.5rem;
+      list-style: none;
+    }
+    .nav-links a {
+      font-size: 0.9rem; font-weight: 500;
+      color: var(--text-muted);
+      transition: color var(--transition);
+    }
+    .nav-links a:hover { color: var(--accent); }
+    .nav-actions { display: flex; align-items: center; gap: 0.75rem; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      padding: 0.55rem 1.2rem;
+      border-radius: 50px; border: none; cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.875rem; font-weight: 600;
+      transition: all var(--transition);
+    }
+    .btn-primary {
+      background: var(--accent); color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent2); transform: translateY(-1px); box-shadow: var(--shadow); }
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid var(--card-border);
+      color: var(--text);
+    }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-accent3 { background: var(--accent3); color: var(--text); }
+    .btn-accent3:hover { background: var(--accent4); transform: translateY(-1px); box-shadow: var(--shadow); }
+
+    /* Theme toggle */
+    .theme-toggle {
+      width: 42px; height: 24px;
+      background: var(--card-border);
+      border-radius: 50px; border: none; cursor: pointer;
+      position: relative;
+      transition: background var(--transition);
+    }
+    .theme-toggle::after {
+      content: '';
+      position: absolute; top: 3px; left: 3px;
+      width: 18px; height: 18px;
+      background: var(--accent);
+      border-radius: 50%;
+      transition: transform var(--transition);
+    }
+    [data-theme="dark"] .theme-toggle::after { transform: translateX(18px); }
+    [data-theme="dark"] .theme-toggle { background: var(--accent2); }
+
+    /* ===== HERO ===== */
+    .hero {
+      position: relative; z-index: 1;
+      padding: 5rem 2rem 3rem;
+      text-align: center;
+      max-width: 800px; margin: 0 auto;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: var(--accent3);
+      color: var(--text);
+      font-size: 0.75rem; font-weight: 600;
+      padding: 0.3rem 0.9rem;
+      border-radius: 50px;
+      margin-bottom: 1.2rem;
+      letter-spacing: 0.5px;
+    }
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.4rem, 5vw, 4rem);
+      font-weight: 900; line-height: 1.1;
+      margin-bottom: 1rem;
+      color: var(--text);
+    }
+    .hero h1 em { color: var(--accent); font-style: normal; }
+    .hero p {
+      font-size: 1.1rem; color: var(--text-muted);
+      max-width: 520px; margin: 0 auto 2rem;
+      line-height: 1.7;
+    }
+    .hero-stats {
+      display: flex; justify-content: center; gap: 2rem;
+      margin-top: 2.5rem; flex-wrap: wrap;
+    }
+    .stat { text-align: center; }
+    .stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem; font-weight: 700;
+      color: var(--accent);
+    }
+    .stat-label { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.2rem; }
+
+    /* ===== SECTION LAYOUT ===== */
+    .section { padding: 3rem 2rem; max-width: 1200px; margin: 0 auto; position: relative; z-index: 1; }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem; font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+    .section-sub { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 2rem; }
+
+    /* ===== FILTER BAR ===== */
+    .filter-bar {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end;
+      margin-bottom: 2.5rem;
+      box-shadow: var(--shadow);
+    }
+    .filter-group { display: flex; flex-direction: column; gap: 0.4rem; flex: 1; min-width: 160px; }
+    .filter-group label { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .filter-group select,
+    .filter-group input[type="range"] {
+      background: var(--bg);
+      border: 1.5px solid var(--card-border);
+      border-radius: var(--radius-sm);
+      padding: 0.6rem 0.9rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color var(--transition);
+      width: 100%;
+    }
+    .filter-group select:focus { outline: none; border-color: var(--accent); }
+    .filter-group input[type="range"] {
+      padding: 0; height: 6px;
+      accent-color: var(--accent);
+      background: transparent; border: none;
+      cursor: pointer;
+    }
+    .range-labels { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-muted); }
+    .search-box {
+      display: flex; gap: 0.5rem; flex: 2; min-width: 240px;
+    }
+    .search-box input {
+      flex: 1;
+      background: var(--bg);
+      border: 1.5px solid var(--card-border);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 1rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      color: var(--text);
+      transition: border-color var(--transition);
+    }
+    .search-box input:focus { outline: none; border-color: var(--accent); }
+    .search-box input::placeholder { color: var(--text-muted); }
+    .filter-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.5rem; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      padding: 0.3rem 0.8rem;
+      background: var(--accent); color: #fff;
+      border-radius: 50px; font-size: 0.78rem; font-weight: 600;
+      cursor: pointer;
+      transition: background var(--transition);
+    }
+    .chip:hover { background: var(--danger); }
+
+    /* ===== TEACHER GRID ===== */
+    .teachers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+    .teacher-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      cursor: pointer;
+      transition: all var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+    .teacher-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 4px;
+      background: linear-gradient(90deg, var(--accent), var(--accent3));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform var(--transition);
+    }
+    .teacher-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); border-color: var(--accent2); }
+    .teacher-card:hover::before { transform: scaleX(1); }
+    .teacher-avatar {
+      width: 72px; height: 72px; border-radius: 50%;
+      margin-bottom: 1rem;
+      object-fit: cover;
+      border: 3px solid var(--accent3);
+    }
+    .teacher-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.15rem; font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+    .teacher-subject {
+      font-size: 0.82rem; color: var(--accent2); font-weight: 600;
+      margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.4px;
+    }
+    .teacher-bio { font-size: 0.875rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 1rem; }
+    .teacher-meta { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+    .teacher-price {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem; font-weight: 700; color: var(--accent);
+    }
+    .teacher-rating { display: flex; align-items: center; gap: 0.25rem; font-size: 0.82rem; color: var(--text-muted); }
+    .stars { color: var(--accent3); letter-spacing: -1px; }
+    .badge {
+      display: inline-block; padding: 0.2rem 0.65rem;
+      border-radius: 50px; font-size: 0.73rem; font-weight: 600;
+    }
+    .badge-online { background: rgba(82,183,136,0.15); color: var(--accent2); }
+    .badge-presencial { background: rgba(233,196,106,0.2); color: #b07d00; }
+    .badge-hibrida { background: rgba(244,162,97,0.2); color: #b05a00; }
+    [data-theme="dark"] .badge-presencial { color: var(--accent3); }
+    [data-theme="dark"] .badge-hibrida { color: var(--accent4); }
+
+    /* ===== EMPTY STATE ===== */
+    .empty-state {
+      text-align: center; padding: 4rem 2rem; grid-column: 1/-1;
+    }
+    .empty-state .icon { font-size: 3rem; margin-bottom: 1rem; }
+    .empty-state h3 { font-family: 'Playfair Display', serif; margin-bottom: 0.5rem; }
+    .empty-state p { color: var(--text-muted); }
+
+    /* ===== MODAL ===== */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(6px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 1rem;
+      opacity: 0; pointer-events: none;
+      transition: opacity var(--transition);
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: auto; }
+    .modal {
+      background: var(--card);
+      border-radius: var(--radius);
+      max-width: 600px; width: 100%;
+      max-height: 90vh; overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      transform: scale(0.95) translateY(20px);
+      transition: transform var(--transition);
+      position: relative;
+    }
+    .modal-overlay.open .modal { transform: scale(1) translateY(0); }
+    .modal-header {
+      padding: 2rem 2rem 1rem;
+      border-bottom: 1px solid var(--card-border);
+      display: flex; align-items: flex-start; gap: 1.2rem;
+    }
+    .modal-avatar {
+      width: 80px; height: 80px; border-radius: 50%;
+      object-fit: cover; flex-shrink: 0;
+      border: 3px solid var(--accent3);
+    }
+    .modal-header-info { flex: 1; }
+    .modal-name { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 700; }
+    .modal-subject { color: var(--accent2); font-weight: 600; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.4px; margin-top: 0.25rem; }
+    .modal-close {
+      position: absolute; top: 1rem; right: 1rem;
+      width: 32px; height: 32px; border-radius: 50%;
+      background: var(--bg2); border: none; cursor: pointer;
+      font-size: 1.1rem; color: var(--text-muted);
+      display: flex; align-items: center; justify-content: center;
+      transition: all var(--transition);
+    }
+    .modal-close:hover { background: var(--danger); color: #fff; }
+    .modal-body { padding: 1.5rem 2rem; }
+    .modal-section { margin-bottom: 1.5rem; }
+    .modal-section h4 {
+      font-size: 0.78rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.6px; color: var(--text-muted);
+      margin-bottom: 0.6rem;
+    }
+    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    .info-item {
+      background: var(--bg);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 1rem;
+    }
+    .info-item .label { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.2rem; }
+    .info-item .value { font-weight: 600; font-size: 0.9rem; }
+    .schedule-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 0.5rem; }
+    .schedule-day {
+      background: var(--bg);
+      border-radius: var(--radius-sm);
+      padding: 0.5rem;
+      text-align: center; font-size: 0.78rem;
+    }
+    .schedule-day .day { font-weight: 600; color: var(--accent); margin-bottom: 0.2rem; }
+    .schedule-day .time { color: var(--text-muted); }
+    .reviews { display: flex; flex-direction: column; gap: 0.75rem; }
+    .review {
+      background: var(--bg);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 1rem;
+    }
+    .review-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.3rem; }
+    .review-name { font-weight: 600; font-size: 0.85rem; }
+    .review-text { font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; }
+    .modal-footer { padding: 1.25rem 2rem; border-top: 1px solid var(--card-border); }
+    .interest-form { display: flex; flex-direction: column; gap: 0.75rem; }
+    .interest-form input,
+    .interest-form textarea {
+      background: var(--bg);
+      border: 1.5px solid var(--card-border);
+      border-radius: var(--radius-sm);
+      padding: 0.7rem 1rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      color: var(--text);
+      transition: border-color var(--transition);
+      resize: vertical;
+    }
+    .interest-form input:focus,
+    .interest-form textarea:focus { outline: none; border-color: var(--accent); }
+    .interest-form textarea { min-height: 80px; }
+    .form-row { display: flex; gap: 0.75rem; }
+    .form-row > * { flex: 1; }
+    .form-msg { font-size: 0.8rem; padding: 0.6rem 0.9rem; border-radius: var(--radius-sm); display: none; }
+    .form-msg.success { background: rgba(82,183,136,0.15); color: var(--accent2); display: block; }
+    .form-msg.error { background: rgba(193,18,31,0.1); color: var(--danger); display: block; }
+
+    /* ===== APPLY SECTION ===== */
+    .apply-section {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 2.5rem;
+      margin: 3rem auto;
+      max-width: 1200px;
+      position: relative; z-index: 1;
+    }
+    .apply-inner { display: grid; grid-template-columns: 1fr 1.5fr; gap: 3rem; align-items: start; }
+    .apply-info h2 { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 700; margin-bottom: 0.75rem; }
+    .apply-info p { color: var(--text-muted); line-height: 1.7; margin-bottom: 1.25rem; }
+    .benefits { display: flex; flex-direction: column; gap: 0.6rem; }
+    .benefit { display: flex; align-items: center; gap: 0.6rem; font-size: 0.9rem; }
+    .benefit::before { content: '✓'; color: var(--accent2); font-weight: 700; }
+    .apply-form { display: flex; flex-direction: column; gap: 0.9rem; }
+    .apply-form .field { display: flex; flex-direction: column; gap: 0.35rem; }
+    .apply-form label { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .apply-form input,
+    .apply-form select,
+    .apply-form textarea {
+      background: var(--bg);
+      border: 1.5px solid var(--card-border);
+      border-radius: var(--radius-sm);
+      padding: 0.7rem 1rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      color: var(--text);
+      transition: border-color var(--transition);
+    }
+    .apply-form input:focus,
+    .apply-form select:focus,
+    .apply-form textarea:focus { outline: none; border-color: var(--accent); }
+    .apply-form textarea { min-height: 100px; resize: vertical; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    .apply-form input::placeholder,
+    .apply-form textarea::placeholder { color: var(--text-muted); }
+
+    /* ===== FOOTER ===== */
+    footer {
+      background: var(--bg2);
+      border-top: 1px solid var(--card-border);
+      padding: 2.5rem 2rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      position: relative; z-index: 1;
+    }
+    footer .footer-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem; font-weight: 900;
+      color: var(--accent);
+      margin-bottom: 0.75rem;
+    }
+    footer a { color: var(--accent2); }
+
+    /* ===== TOAST ===== */
+    #toast {
+      position: fixed; bottom: 2rem; right: 2rem;
+      background: var(--accent); color: #fff;
+      padding: 0.9rem 1.4rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem; font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+      z-index: 999;
+      max-width: 320px;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+    #toast.error { background: var(--danger); }
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .hero > * { animation: fadeUp 0.6s ease both; }
+    .hero > *:nth-child(1) { animation-delay: 0.1s; }
+    .hero > *:nth-child(2) { animation-delay: 0.2s; }
+    .hero > *:nth-child(3) { animation-delay: 0.3s; }
+    .hero > *:nth-child(4) { animation-delay: 0.4s; }
+    .hero > *:nth-child(5) { animation-delay: 0.5s; }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+      nav { padding: 0 1rem; }
+      .nav-links { display: none; }
+      .apply-inner { grid-template-columns: 1fr; }
+      .two-col { grid-template-columns: 1fr; }
+      .info-grid { grid-template-columns: 1fr; }
+      .form-row { flex-direction: column; }
+      .modal-body { padding: 1rem 1.25rem; }
+      .modal-header { padding: 1.25rem; }
+      .modal-footer { padding: 1rem 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<nav>
+  <div class="nav-logo">Class<span>Connect</span></div>
+  <ul class="nav-links">
+    <li><a href="#profesores">Profesores</a></li>
+    <li><a href="#postular">Postula</a></li>
+    <li><a href="admin.html">Admin</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="theme-toggle" id="themeToggle" title="Cambiar tema" aria-label="Toggle theme"></button>
+    <a href="#postular" class="btn btn-primary">Soy Profesor</a>
+  </div>
+</nav>
+
+<!-- ===== HERO ===== -->
+<div class="hero">
+  <div class="hero-badge">🎓 Plataforma de Clases Particulares</div>
+  <h1>Aprende con los <em>mejores</em> profesores</h1>
+  <p>Conectamos estudiantes con profesores particulares verificados. Encuentra el tutor ideal para alcanzar tus metas académicas.</p>
+  <div style="display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap;">
+    <a href="#profesores" class="btn btn-primary" style="padding:0.75rem 1.8rem;font-size:1rem;">Explorar Profesores</a>
+    <a href="#postular" class="btn btn-outline" style="padding:0.75rem 1.8rem;font-size:1rem;">Postular como Profesor</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">48+</div><div class="stat-label">Profesores Activos</div></div>
+    <div class="stat"><div class="stat-num">1.2k</div><div class="stat-label">Estudiantes</div></div>
+    <div class="stat"><div class="stat-num">12</div><div class="stat-label">Materias</div></div>
+    <div class="stat"><div class="stat-num">4.8★</div><div class="stat-label">Valoración Media</div></div>
+  </div>
+</div>
+
+<!-- ===== FILTER + TEACHERS ===== -->
+<div class="section" id="profesores">
+  <div class="section-title">Nuestros Profesores</div>
+  <p class="section-sub">Filtra por materia, modalidad o precio para encontrar al profesor perfecto.</p>
+
+  <div class="filter-bar">
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="🔍 Buscar profesor o materia..."/>
+    </div>
+    <div class="filter-group">
+      <label>Materia</label>
+      <select id="filterSubject">
+        <option value="">Todas las materias</option>
+        <option value="matematicas">Matemáticas</option>
+        <option value="fisica">Física</option>
+        <option value="quimica">Química</option>
+        <option value="programacion">Programación</option>
+        <option value="ingles">Inglés</option>
+        <option value="mecatronica">Mecatrónica</option>
+        <option value="robotica">Robótica</option>
+        <option value="electronica">Electrónica</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Modalidad</label>
+      <select id="filterMode">
+        <option value="">Cualquier modalidad</option>
+        <option value="online">Online</option>
+        <option value="presencial">Presencial</option>
+        <option value="hibrida">Híbrida</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Precio máx: <strong id="priceLabel">Bs. 200</strong></label>
+      <input type="range" id="filterPrice" min="30" max="200" value="200" step="10"/>
+      <div class="range-labels"><span>Bs. 30</span><span>Bs. 200</span></div>
+    </div>
+    <div class="filter-group">
+      <label>Valoración</label>
+      <select id="filterRating">
+        <option value="0">Cualquier valoración</option>
+        <option value="4">4+ estrellas</option>
+        <option value="4.5">4.5+ estrellas</option>
+        <option value="5">Solo 5 estrellas</option>
+      </select>
+    </div>
+    <button class="btn btn-outline" onclick="clearFilters()">✕ Limpiar filtros</button>
+  </div>
+
+  <div id="activeFilters" class="filter-chips"></div>
+
+  <div class="teachers-grid" id="teachersGrid"></div>
+</div>
+
+<!-- ===== APPLY SECTION ===== -->
+<div class="apply-section" id="postular">
+  <div class="apply-inner">
+    <div class="apply-info">
+      <h2>¿Eres profesor? <br/>Únete a ClassConnect</h2>
+      <p>Comparte tu conocimiento con cientos de estudiantes. Establece tus propios horarios, precios y modalidad de trabajo.</p>
+      <div class="benefits">
+        <div class="benefit">Perfil verificado con tu nombre e información</div>
+        <div class="benefit">Define tus propios precios y horarios</div>
+        <div class="benefit">Estudiantes filtrados y motivados</div>
+        <div class="benefit">Soporte y seguimiento del equipo</div>
+        <div class="benefit">Sin comisiones en el primer mes</div>
+      </div>
+    </div>
+    <div>
+      <form class="apply-form" id="applyForm" onsubmit="submitApplication(event)">
+        <div class="two-col">
+          <div class="field">
+            <label>Nombre *</label>
+            <input type="text" id="ap-name" placeholder="Juan Pérez" required maxlength="60"/>
+          </div>
+          <div class="field">
+            <label>Apellido *</label>
+            <input type="text" id="ap-lastname" placeholder="García" required maxlength="60"/>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="field">
+            <label>Correo electrónico *</label>
+            <input type="email" id="ap-email" placeholder="tuemail@ejemplo.com" required/>
+          </div>
+          <div class="field">
+            <label>Teléfono</label>
+            <input type="tel" id="ap-phone" placeholder="+591 70000000"/>
+          </div>
+        </div>
+        <div class="field">
+          <label>Materia principal *</label>
+          <select id="ap-subject" required>
+            <option value="">— Selecciona una materia —</option>
+            <option value="Matemáticas">Matemáticas</option>
+            <option value="Física">Física</option>
+            <option value="Química">Química</option>
+            <option value="Programación">Programación</option>
+            <option value="Inglés">Inglés</option>
+            <option value="Mecatrónica">Mecatrónica</option>
+            <option value="Robótica">Robótica</option>
+            <option value="Electrónica">Electrónica</option>
+            <option value="Otra">Otra (especificar en descripción)</option>
+          </select>
+        </div>
+        <div class="two-col">
+          <div class="field">
+            <label>Modalidad *</label>
+            <select id="ap-mode" required>
+              <option value="">— Selecciona —</option>
+              <option value="Online">Online</option>
+              <option value="Presencial">Presencial</option>
+              <option value="Híbrida">Híbrida</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Precio por hora (Bs.) *</label>
+            <input type="number" id="ap-price" min="20" max="500" placeholder="80" required/>
+          </div>
+        </div>
+        <div class="field">
+          <label>Título / Formación académica *</label>
+          <input type="text" id="ap-degree" placeholder="Ej: Ing. en Sistemas, Est. de Mecatrónica (5to año)" required maxlength="120"/>
+        </div>
+        <div class="field">
+          <label>Descripción / Presentación *</label>
+          <textarea id="ap-desc" placeholder="Cuéntanos sobre tu experiencia, metodología y qué te hace un gran profesor..." required maxlength="600"></textarea>
+        </div>
+        <div class="field">
+          <label>¿Por qué quieres unirte a ClassConnect? *</label>
+          <textarea id="ap-why" placeholder="Tu motivación..." required maxlength="400"></textarea>
+        </div>
+        <div id="applyMsg" class="form-msg"></div>
+        <button type="submit" class="btn btn-accent3" style="padding:0.85rem;font-size:1rem;border-radius:var(--radius-sm);">📨 Enviar Postulación</button>
+        <p style="font-size:0.78rem;color:var(--text-muted);text-align:center;">Tu postulación será revisada por el equipo en un plazo de 24–48 horas.</p>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="footer-logo">ClassConnect</div>
+  <p>Conectando el conocimiento, un estudiante a la vez.</p>
+  <p style="margin-top:0.5rem;">© 2025 ClassConnect — <a href="admin.html">Portal Admin</a></p>
+</footer>
+
+<!-- ===== TEACHER MODAL ===== -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+  <div class="modal" id="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-header">
+      <img src="" alt="" id="modal-avatar" class="modal-avatar"/>
+      <div class="modal-header-info">
+        <div class="modal-name" id="modal-name"></div>
+        <div class="modal-subject" id="modal-subject"></div>
+        <div style="margin-top:0.5rem;display:flex;gap:0.5rem;flex-wrap:wrap;" id="modal-badges"></div>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-section">
+        <h4>Sobre el profesor</h4>
+        <p id="modal-bio" style="color:var(--text-muted);line-height:1.7;font-size:0.9rem;"></p>
+      </div>
+      <div class="modal-section">
+        <h4>Información general</h4>
+        <div class="info-grid">
+          <div class="info-item"><div class="label">Precio por hora</div><div class="value" id="modal-price"></div></div>
+          <div class="info-item"><div class="label">Modalidad</div><div class="value" id="modal-mode"></div></div>
+          <div class="info-item"><div class="label">Experiencia</div><div class="value" id="modal-exp"></div></div>
+          <div class="info-item"><div class="label">Valoración</div><div class="value" id="modal-rating"></div></div>
+          <div class="info-item"><div class="label">Nivel que enseña</div><div class="value" id="modal-level"></div></div>
+          <div class="info-item"><div class="label">Idioma de clase</div><div class="value" id="modal-lang"></div></div>
+        </div>
+      </div>
+      <div class="modal-section">
+        <h4>Horarios disponibles</h4>
+        <div class="schedule-grid" id="modal-schedule"></div>
+      </div>
+      <div class="modal-section">
+        <h4>Reseñas de estudiantes</h4>
+        <div class="reviews" id="modal-reviews"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <h4 style="font-size:0.85rem;font-weight:700;margin-bottom:0.75rem;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-muted);">¡Me interesa! Enviar mensaje al profesor</h4>
+      <div class="interest-form">
+        <div class="form-row">
+          <input type="text" id="int-name" placeholder="Tu nombre completo" maxlength="80"/>
+          <input type="email" id="int-email" placeholder="Tu correo electrónico"/>
+        </div>
+        <textarea id="int-msg" placeholder="¿En qué necesitas ayuda? ¿Qué temas? ¿Cuándo te vendría bien?" rows="3" maxlength="500"></textarea>
+        <div id="intFormMsg" class="form-msg"></div>
+        <button class="btn btn-primary" onclick="sendInterest()" style="width:100%;padding:0.75rem;font-size:0.95rem;">📩 Enviar mensaje de interés</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TOAST ===== -->
+<div id="toast"></div>
+
+<!-- ===== JAVASCRIPT ===== -->
+<script>
+/* ============================================================
+   BAD WORD FILTER
+   ============================================================ */
+const BAD_WORDS = [
+  'idiota','imbécil','estúpido','estupido','maldito','bastardo',
+  'puta','puto','cabrón','cabron','pendejo','mierda','carajo',
+  'coño','cojones','hdp','marica','maricon','maricón','culo',
+  'caca','vete a la mierda','joder','gilipollas','capullo',
+  'zorra','perra','subnormal','retrasado','mongol','inútil','inutiles'
+];
+
+function containsBadWords(text) {
+  const lower = text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  return BAD_WORDS.some(w => {
+    const wn = w.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    return lower.includes(wn);
+  });
+}
+
+function filterText(text) {
+  let result = text;
+  BAD_WORDS.forEach(w => {
+    const re = new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'), 'gi');
+    result = result.replace(re, '*'.repeat(w.length));
+  });
+  return result;
+}
+
+/* ============================================================
+   TEACHER DATA
+   ============================================================ */
+const AVATARS = [
+  'https://api.dicebear.com/7.x/personas/svg?seed=alice&backgroundColor=b6e3f4',
+  'https://api.dicebear.com/7.x/personas/svg?seed=bob&backgroundColor=c0aede',
+  'https://api.dicebear.com/7.x/personas/svg?seed=carol&backgroundColor=ffd5dc',
+  'https://api.dicebear.com/7.x/personas/svg?seed=dave&backgroundColor=d1f4cc',
+  'https://api.dicebear.com/7.x/personas/svg?seed=eve&backgroundColor=ffdfbf',
+  'https://api.dicebear.com/7.x/personas/svg?seed=frank&backgroundColor=c0aede',
+  'https://api.dicebear.com/7.x/personas/svg?seed=grace&backgroundColor=b6e3f4',
+  'https://api.dicebear.com/7.x/personas/svg?seed=hector&backgroundColor=d1f4cc',
+];
+
+const TEACHERS = [
+  {
+    id: 1, name: 'Dra. Ana Quiroga', subject: 'matematicas', subjectLabel: 'Matemáticas',
+    avatar: AVATARS[0], mode: 'online', price: 80,
+    bio: 'Doctora en Matemáticas Aplicadas con 8 años de experiencia. Me especializo en cálculo diferencial, álgebra lineal y estadística. Mi enfoque es práctico: aprender haciendo ejercicios reales.',
+    exp: '8 años', rating: 4.9, level: 'Secundaria / Universidad', lang: 'Español / Inglés',
+    schedule: [
+      {day:'Lun',time:'08–12h'},{day:'Mar',time:'14–18h'},
+      {day:'Mié',time:'08–12h'},{day:'Vie',time:'10–14h'},
+    ],
+    reviews: [
+      {name:'Carlos M.',rating:5,text:'Ana es increíble. Pasé de reprobar a sacar 90 en cálculo.'},
+      {name:'Sofía L.',rating:5,text:'Explica muy claro, muy paciente y siempre dispuesta a repetir lo que no entiendo.'},
+    ]
+  },
+  {
+    id: 2, name: 'Lic. Marco Flores', subject: 'fisica', subjectLabel: 'Física',
+    avatar: AVATARS[1], mode: 'presencial', price: 70,
+    bio: 'Licenciado en Física con maestría en didáctica de ciencias. Apasionado por hacer que la física sea intuitiva con experimentos caseros y simulaciones visuales.',
+    exp: '5 años', rating: 4.7, level: 'Secundaria / Preuniversitario', lang: 'Español',
+    schedule: [
+      {day:'Lun',time:'09–13h'},{day:'Mié',time:'09–13h'},
+      {day:'Sáb',time:'08–12h'},
+    ],
+    reviews: [
+      {name:'Valentina R.',rating:5,text:'Marco hace que la física sea divertida, algo que nunca pensé posible.'},
+      {name:'Diego P.',rating:4,text:'Muy buen profesor, aunque a veces va un poco rápido.'},
+    ]
+  },
+  {
+    id: 3, name: 'Ing. Laura Mamani', subject: 'mecatronica', subjectLabel: 'Mecatrónica',
+    avatar: AVATARS[2], mode: 'hibrida', price: 120,
+    bio: 'Ingeniera en Mecatrónica con experiencia en robótica industrial. Enseño sistemas de control, PLC, Arduino, sensores y actuadores. Clases muy prácticas con proyectos reales.',
+    exp: '6 años', rating: 5.0, level: 'Universidad / Técnico', lang: 'Español / Inglés',
+    schedule: [
+      {day:'Mar',time:'15–19h'},{day:'Jue',time:'15–19h'},
+      {day:'Sáb',time:'10–14h'},{day:'Dom',time:'10–13h'},
+    ],
+    reviews: [
+      {name:'Pablo V.',rating:5,text:'Laura es la mejor. Armamos un brazo robótico en 3 clases. Increíble.'},
+      {name:'Daniela Q.',rating:5,text:'Explica todo desde cero, con mucha paciencia y entusiasmo.'},
+    ]
+  },
+  {
+    id: 4, name: 'Prof. Roberto Ríos', subject: 'programacion', subjectLabel: 'Programación',
+    avatar: AVATARS[3], mode: 'online', price: 90,
+    bio: 'Desarrollador full-stack con 10 años de experiencia en la industria. Enseño Python, JavaScript, C++, estructuras de datos y algoritmos. También intro a IA y machine learning.',
+    exp: '10 años', rating: 4.8, level: 'Básico a Avanzado', lang: 'Español / Inglés',
+    schedule: [
+      {day:'Lun',time:'18–22h'},{day:'Mar',time:'18–22h'},
+      {day:'Jue',time:'18–22h'},{day:'Vie',time:'16–20h'},
+    ],
+    reviews: [
+      {name:'Sebastián T.',rating:5,text:'Roberto me ayudó a conseguir mi primer trabajo como dev. ¡Un maestro!'},
+      {name:'Lucía F.',rating:5,text:'Muy claro, siempre disponible, con muchos proyectos prácticos.'},
+    ]
+  },
+  {
+    id: 5, name: 'MSc. Elena Vargas', subject: 'quimica', subjectLabel: 'Química',
+    avatar: AVATARS[4], mode: 'presencial', price: 65,
+    bio: 'Master en Química Orgánica. Me especializo en preparar estudiantes para exámenes de admisión universitaria. Metodología basada en comprensión conceptual antes que memorización.',
+    exp: '7 años', rating: 4.6, level: 'Secundaria / Preuniversitario', lang: 'Español',
+    schedule: [
+      {day:'Lun',time:'14–18h'},{day:'Mié',time:'14–18h'},
+      {day:'Vie',time:'14–18h'},
+    ],
+    reviews: [
+      {name:'Camila O.',rating:5,text:'Elena me salvó la vida en química orgánica. Clarísima.'},
+      {name:'Mateo B.',rating:4,text:'Buena profesora, muy completa en sus explicaciones.'},
+    ]
+  },
+  {
+    id: 6, name: 'Lic. James Carter', subject: 'ingles', subjectLabel: 'Inglés',
+    avatar: AVATARS[5], mode: 'online', price: 100,
+    bio: 'Hablante nativo de inglés con certificación CELTA. Inglés conversacional, técnico y preparación para TOEFL/IELTS. Clases dinámicas con materiales actualizados.',
+    exp: '9 años', rating: 4.9, level: 'Todos los niveles', lang: 'Español / Inglés',
+    schedule: [
+      {day:'Lun',time:'07–11h'},{day:'Mar',time:'07–11h'},
+      {day:'Jue',time:'07–11h'},{day:'Sáb',time:'09–13h'},
+    ],
+    reviews: [
+      {name:'Andrea Z.',rating:5,text:'James es un crack. En 3 meses mejoré un nivel completo de inglés.'},
+      {name:'Felipe M.',rating:5,text:'Clases muy amenas, aprendes sin darte cuenta.'},
+    ]
+  },
+  {
+    id: 7, name: 'Ing. Carlos Quispe', subject: 'electronica', subjectLabel: 'Electrónica',
+    avatar: AVATARS[6], mode: 'hibrida', price: 75,
+    bio: 'Ingeniero Electrónico con experiencia en diseño de circuitos, electrónica analógica y digital. Enseño con laboratorio virtual (LTspice, Proteus) y prácticas físicas en mi taller.',
+    exp: '4 años', rating: 4.5, level: 'Técnico / Universidad', lang: 'Español',
+    schedule: [
+      {day:'Mar',time:'08–12h'},{day:'Jue',time:'08–12h'},
+      {day:'Sáb',time:'14–18h'},
+    ],
+    reviews: [
+      {name:'Renata P.',rating:5,text:'Carlos explica los circuitos de manera muy visual. Muy recomendable.'},
+      {name:'Tomás A.',rating:4,text:'Buen profesor, las prácticas con Proteus son excelentes.'},
+    ]
+  },
+  {
+    id: 8, name: 'Dra. Valeria Torres', subject: 'robotica', subjectLabel: 'Robótica',
+    avatar: AVATARS[7], mode: 'presencial', price: 150,
+    bio: 'Doctora en Robótica y Sistemas Autónomos. Investigadora activa. Enseño ROS, control de robots, visión computacional y programación en Python/C++ para robótica.',
+    exp: '12 años', rating: 5.0, level: 'Universidad / Postgrado', lang: 'Español / Inglés / Portugués',
+    schedule: [
+      {day:'Mié',time:'09–13h'},{day:'Vie',time:'09–13h'},
+      {day:'Sáb',time:'08–12h'},
+    ],
+    reviews: [
+      {name:'Gabriel N.',rating:5,text:'Valeria es una experta de nivel mundial. Un privilegio aprender con ella.'},
+      {name:'Catalina E.',rating:5,text:'Rigurosa y brillante. Las mejores clases que he tomado.'},
+    ]
+  },
+];
+
+/* ============================================================
+   STATE
+   ============================================================ */
+let currentTeacherId = null;
+let activeFilters = { subject:'', mode:'', price: 200, rating: 0, search:'' };
+
+/* ============================================================
+   RENDER TEACHERS
+   ============================================================ */
+function renderTeachers(list) {
+  const grid = document.getElementById('teachersGrid');
+  if (list.length === 0) {
+    grid.innerHTML = `
+      <div class="empty-state">
+        <div class="icon">🔍</div>
+        <h3>No encontramos profesores</h3>
+        <p>Prueba con otros filtros o una búsqueda diferente.</p>
+      </div>`;
+    return;
+  }
+  grid.innerHTML = list.map(t => `
+    <div class="teacher-card" onclick="openModal(${t.id})">
+      <img src="${t.avatar}" alt="${t.name}" class="teacher-avatar"/>
+      <div class="teacher-name">${t.name}</div>
+      <div class="teacher-subject">${t.subjectLabel}</div>
+      <p class="teacher-bio">${t.bio.substring(0,100)}…</p>
+      <div style="margin-bottom:0.75rem;">
+        <span class="badge badge-${t.mode}">${t.mode.charAt(0).toUpperCase()+t.mode.slice(1)}</span>
+      </div>
+      <div class="teacher-meta">
+        <span class="teacher-price">Bs. ${t.price}/hr</span>
+        <span class="teacher-rating">
+          <span class="stars">${'★'.repeat(Math.round(t.rating))}</span>
+          ${t.rating}
+        </span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterTeachers() {
+  const f = activeFilters;
+  const results = TEACHERS.filter(t => {
+    if (f.subject && t.subject !== f.subject) return false;
+    if (f.mode && t.mode !== f.mode) return false;
+    if (t.price > f.price) return false;
+    if (t.rating < f.rating) return false;
+    if (f.search) {
+      const q = f.search.toLowerCase();
+      if (!t.name.toLowerCase().includes(q) &&
+          !t.subjectLabel.toLowerCase().includes(q) &&
+          !t.bio.toLowerCase().includes(q)) return false;
+    }
+    return true;
+  });
+  renderTeachers(results);
+  updateChips();
+}
+
+function updateChips() {
+  const f = activeFilters;
+  const chips = [];
+  if (f.subject) chips.push(`Materia: ${document.getElementById('filterSubject').selectedOptions[0].text} <span onclick="clearFilter('subject')">✕</span>`);
+  if (f.mode) chips.push(`Modalidad: ${f.mode} <span onclick="clearFilter('mode')">✕</span>`);
+  if (f.price < 200) chips.push(`Máx Bs. ${f.price} <span onclick="clearFilter('price')">✕</span>`);
+  if (f.rating > 0) chips.push(`${f.rating}+ ★ <span onclick="clearFilter('rating')">✕</span>`);
+  if (f.search) chips.push(`"${f.search}" <span onclick="clearFilter('search')">✕</span>`);
+  document.getElementById('activeFilters').innerHTML = chips.map(c=>`<div class="chip">${c}</div>`).join('');
+}
+
+function clearFilter(key) {
+  if (key === 'subject') { activeFilters.subject=''; document.getElementById('filterSubject').value=''; }
+  if (key === 'mode') { activeFilters.mode=''; document.getElementById('filterMode').value=''; }
+  if (key === 'price') { activeFilters.price=200; document.getElementById('filterPrice').value=200; document.getElementById('priceLabel').textContent='Bs. 200'; }
+  if (key === 'rating') { activeFilters.rating=0; document.getElementById('filterRating').value=0; }
+  if (key === 'search') { activeFilters.search=''; document.getElementById('searchInput').value=''; }
+  filterTeachers();
+}
+
+function clearFilters() {
+  activeFilters = { subject:'', mode:'', price:200, rating:0, search:'' };
+  document.getElementById('filterSubject').value='';
+  document.getElementById('filterMode').value='';
+  document.getElementById('filterPrice').value=200;
+  document.getElementById('priceLabel').textContent='Bs. 200';
+  document.getElementById('filterRating').value=0;
+  document.getElementById('searchInput').value='';
+  filterTeachers();
+}
+
+/* ============================================================
+   MODAL
+   ============================================================ */
+function openModal(id) {
+  const t = TEACHERS.find(x=>x.id===id);
+  if (!t) return;
+  currentTeacherId = id;
+  document.getElementById('modal-avatar').src = t.avatar;
+  document.getElementById('modal-name').textContent = t.name;
+  document.getElementById('modal-subject').textContent = t.subjectLabel;
+  document.getElementById('modal-bio').textContent = t.bio;
+  document.getElementById('modal-price').textContent = `Bs. ${t.price}/hora`;
+  document.getElementById('modal-mode').textContent = t.mode.charAt(0).toUpperCase()+t.mode.slice(1);
+  document.getElementById('modal-exp').textContent = t.exp;
+  document.getElementById('modal-rating').textContent = `${'★'.repeat(Math.round(t.rating))} (${t.rating})`;
+  document.getElementById('modal-level').textContent = t.level;
+  document.getElementById('modal-lang').textContent = t.lang;
+  document.getElementById('modal-badges').innerHTML = `<span class="badge badge-${t.mode}">${t.mode.charAt(0).toUpperCase()+t.mode.slice(1)}</span>`;
+  document.getElementById('modal-schedule').innerHTML = t.schedule.map(s=>`
+    <div class="schedule-day"><div class="day">${s.day}</div><div class="time">${s.time}</div></div>
+  `).join('');
+  document.getElementById('modal-reviews').innerHTML = t.reviews.map(r=>`
+    <div class="review">
+      <div class="review-header">
+        <span class="review-name">${r.name}</span>
+        <span class="stars" style="font-size:0.85rem;">${'★'.repeat(r.rating)}</span>
+      </div>
+      <div class="review-text">"${r.text}"</div>
+    </div>
+  `).join('');
+  document.getElementById('int-name').value='';
+  document.getElementById('int-email').value='';
+  document.getElementById('int-msg').value='';
+  document.getElementById('intFormMsg').className='form-msg';
+  document.getElementById('intFormMsg').textContent='';
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow='';
+  currentTeacherId = null;
+}
+
+function closeModalOutside(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+}
+
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeModal(); });
+
+/* ============================================================
+   SEND INTEREST
+   ============================================================ */
+function sendInterest() {
+  const name = document.getElementById('int-name').value.trim();
+  const email = document.getElementById('int-email').value.trim();
+  const msg = document.getElementById('int-msg').value.trim();
+  const msgEl = document.getElementById('intFormMsg');
+
+  if (!name || !email || !msg) {
+    msgEl.textContent = '⚠️ Por favor completa todos los campos.';
+    msgEl.className = 'form-msg error';
+    return;
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    msgEl.textContent = '⚠️ Ingresa un correo válido.';
+    msgEl.className = 'form-msg error';
+    return;
+  }
+  if (containsBadWords(name) || containsBadWords(msg)) {
+    msgEl.textContent = '🚫 Tu mensaje contiene lenguaje inapropiado. Por favor, revísalo.';
+    msgEl.className = 'form-msg error';
+    return;
+  }
+
+  const teacher = TEACHERS.find(t=>t.id===currentTeacherId);
+  const interests = JSON.parse(localStorage.getItem('cc_interests') || '[]');
+  interests.push({
+    id: Date.now(),
+    studentName: filterText(name),
+    studentEmail: email,
+    message: filterText(msg),
+    teacherName: teacher.name,
+    teacherId: currentTeacherId,
+    subject: teacher.subjectLabel,
+    date: new Date().toLocaleString('es-BO'),
+    status: 'pendiente'
+  });
+  localStorage.setItem('cc_interests', JSON.stringify(interests));
+
+  msgEl.textContent = `✅ ¡Mensaje enviado! ${teacher.name} recibirá tu solicitud pronto.`;
+  msgEl.className = 'form-msg success';
+  document.getElementById('int-name').value='';
+  document.getElementById('int-email').value='';
+  document.getElementById('int-msg').value='';
+  showToast('Mensaje enviado con éxito 🎉');
+}
+
+/* ============================================================
+   TEACHER APPLICATION
+   ============================================================ */
+function submitApplication(e) {
+  e.preventDefault();
+  const fields = {
+    name: document.getElementById('ap-name').value.trim(),
+    lastname: document.getElementById('ap-lastname').value.trim(),
+    email: document.getElementById('ap-email').value.trim(),
+    phone: document.getElementById('ap-phone').value.trim(),
+    subject: document.getElementById('ap-subject').value,
+    mode: document.getElementById('ap-mode').value,
+    price: document.getElementById('ap-price').value,
+    degree: document.getElementById('ap-degree').value.trim(),
+    desc: document.getElementById('ap-desc').value.trim(),
+    why: document.getElementById('ap-why').value.trim(),
+  };
+  const msgEl = document.getElementById('applyMsg');
+
+  if (!fields.name||!fields.lastname||!fields.email||!fields.subject||!fields.mode||!fields.price||!fields.degree||!fields.desc||!fields.why) {
+    msgEl.textContent = '⚠️ Por favor completa todos los campos obligatorios (*).';
+    msgEl.className = 'form-msg error';
+    return;
+  }
+
+  const textToCheck = [fields.name,fields.lastname,fields.desc,fields.why,fields.degree].join(' ');
+  if (containsBadWords(textToCheck)) {
+    msgEl.textContent = '🚫 Tu postulación contiene lenguaje inapropiado. Por favor, revísala.';
+    msgEl.className = 'form-msg error';
+    return;
+  }
+
+  const apps = JSON.parse(localStorage.getItem('cc_applications') || '[]');
+  apps.push({
+    id: Date.now(),
+    ...fields,
+    date: new Date().toLocaleString('es-BO'),
+    status: 'pendiente',
+  });
+  localStorage.setItem('cc_applications', JSON.stringify(apps));
+
+  msgEl.textContent = '✅ ¡Postulación enviada exitosamente! Te contactaremos en 24–48 horas.';
+  msgEl.className = 'form-msg success';
+  document.getElementById('applyForm').reset();
+  showToast('Postulación enviada 🎓');
+}
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = type === 'error' ? 'error show' : 'show';
+  setTimeout(()=>{ t.className = type==='error'?'error':''; }, 3500);
+}
+
+/* ============================================================
+   THEME
+   ============================================================ */
+const savedTheme = localStorage.getItem('cc_theme') || 'light';
+document.documentElement.setAttribute('data-theme', savedTheme);
+document.getElementById('themeToggle').addEventListener('click', () => {
+  const current = document.documentElement.getAttribute('data-theme');
+  const next = current === 'light' ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('cc_theme', next);
+});
+
+/* ============================================================
+   FILTER EVENTS
+   ============================================================ */
+document.getElementById('filterSubject').addEventListener('change', e => {
+  activeFilters.subject = e.target.value; filterTeachers();
+});
+document.getElementById('filterMode').addEventListener('change', e => {
+  activeFilters.mode = e.target.value; filterTeachers();
+});
+document.getElementById('filterPrice').addEventListener('input', e => {
+  activeFilters.price = parseInt(e.target.value);
+  document.getElementById('priceLabel').textContent = `Bs. ${e.target.value}`;
+  filterTeachers();
+});
+document.getElementById('filterRating').addEventListener('change', e => {
+  activeFilters.rating = parseFloat(e.target.value); filterTeachers();
+});
+let searchTimeout;
+document.getElementById('searchInput').addEventListener('input', e => {
+  clearTimeout(searchTimeout);
+  searchTimeout = setTimeout(() => {
+    activeFilters.search = e.target.value.trim();
+    filterTeachers();
+  }, 300);
+});
+
+/* ============================================================
+   INIT
+   ============================================================ */
+renderTeachers(TEACHERS);
+</script>
+</body>
+</html>
